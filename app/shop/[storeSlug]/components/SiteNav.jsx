@@ -30,7 +30,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Menu, X, Moon, Sun, ArrowRight, Search, Phone,
-  House, ShoppingBag, Package, Info, Users, GraduationCap, Layers, PlayCircle,
+  House, ShoppingBag, Package, Info, Users, GraduationCap, Layers, PlayCircle, ThumbsUp,
 } from 'lucide-react';
 import WhatsAppIcon from './WhatsAppIcon';
 
@@ -52,6 +52,8 @@ export const NAV_LINKS = [
   // Same rule, different switch: MashUp availability is a PLATFORM one, so
   // the server decides it and sends the answer with the store.
   { path: '/mashup', label: 'MashUp', Icon: Layers, needs: 'mashup' },
+  // Platform switch + the owner's own on/off; the server sends `socialSellable`.
+  { path: '/social', label: 'Social media', Icon: ThumbsUp, needs: 'social' },
   { path: '/orders/search', label: 'Track order', Icon: Package },
   { path: '/how-to-buy', label: 'How to buy', Icon: PlayCircle },
   { path: '/about', label: 'About', Icon: Info },
@@ -79,11 +81,18 @@ export function sellsMashup(store) {
   return store?.mashupSellable === true;
 }
 
+/** Does this shop sell social media (followers, likes…) right now? Decided
+ *  by the server: one admin switch for every shop, plus the owner's own. */
+export function sellsSocial(store) {
+  return store?.socialSellable === true;
+}
+
 /** The links this particular shop should show. */
 export function navLinksFor(store) {
   return NAV_LINKS.filter((l) => {
     if (l.needs === 'checkers') return sellsCheckers(store);
     if (l.needs === 'mashup') return sellsMashup(store);
+    if (l.needs === 'social') return sellsSocial(store);
     return true;
   });
 }
@@ -94,6 +103,16 @@ export function withMashupLink(links, store) {
   if (!links || !sellsMashup(store) || links.some((l) => l.path === '/mashup')) return links;
   const item = NAV_LINKS.find((l) => l.path === '/mashup');
   const at = links.findIndex((l) => l.path.startsWith('/products'));
+  const out = [...links];
+  out.splice(at >= 0 ? at + 1 : Math.min(1, out.length), 0, item);
+  return out;
+}
+
+/** Same for social media on an AI-built website's own menu. */
+export function withSocialLink(links, store) {
+  if (!links || !sellsSocial(store) || links.some((l) => l.path === '/social')) return links;
+  const item = NAV_LINKS.find((l) => l.path === '/social');
+  const at = links.findIndex((l) => l.path === '/mashup' || l.path.startsWith('/products'));
   const out = [...links];
   out.splice(at >= 0 ? at + 1 : Math.min(1, out.length), 0, item);
   return out;

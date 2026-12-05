@@ -26,7 +26,7 @@ import { sanitizeDesign } from '@/lib/designSpec';
 import { PREVIEW_PARAM, MSG_READY, MSG_PREVIEW, isPreviewOrigin } from '@/lib/designPreview';
 import AnnouncementPopup from './components/AnnouncementPopup';
 import PromoClaimButton from './components/PromoClaimButton';
-import SiteNav, { navLinksFor, sellsMashup, withMashupLink } from './components/SiteNav';
+import SiteNav, { navLinksFor, sellsMashup, withMashupLink, withSocialLink } from './components/SiteNav';
 import VerifyNumberModal from './components/VerifyNumberModal';
 import SmsShopCard from './components/SmsShopCard';
 import { customThemeDesign, customNavLinks, customNavStyle, SITE_PREVIEW_PARAM, cleanPreviewToken } from '@/lib/customDesign';
@@ -272,7 +272,7 @@ export default function StoreLayoutClient({ children, initialStore, initialCusto
   const isHome = isActive('');
   // Custom design: its menu + logo; the classic SiteHero isn't on a custom home,
   // so the nav must not sit transparently over content it wasn't designed for.
-  const links = withMashupLink(customNavLinks(custom, params.storeSlug), store) || navLinksFor(store);
+  const links = withSocialLink(withMashupLink(customNavLinks(custom, params.storeSlug), store), store) || navLinksFor(store);
   const shown = custom?.logoUrl ? { ...store, storeLogo: custom.logoUrl } : store;
   const customHome = isHome && !!custom?.pages?.['/'];
 
