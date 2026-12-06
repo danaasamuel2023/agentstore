@@ -136,6 +136,9 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, product, phoneNumber, isProc
 };
 
 // Product Card
+// Crossed-out normal price while DataMart's promo runs (server sends wasPrice).
+const promoWas = (p) => (Number(p?.wasPrice) > Number(p?.sellingPrice) ? Number(p.wasPrice) : null);
+
 const ProductCard = ({ product, storeSlug, onBuy, prefill = null }) => {
   const [expanded, setExpanded] = useState(!!prefill);
   const [phone, setPhone] = useState(prefill?.phone || '');
@@ -299,6 +302,12 @@ const ProductCard = ({ product, storeSlug, onBuy, prefill = null }) => {
                 <div className="flex items-center gap-2">
                   <span className="text-2xl font-bold">₵{product.salePrice.toFixed(2)}</span>
                   <span className={`text-sm ${style.subtext} line-through`}>₵{product.sellingPrice.toFixed(2)}</span>
+                </div>
+              ) : promoWas(product) ? (
+                // December promo: the shop's normal price crossed out (owner can switch it off)
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl font-bold">₵{product.sellingPrice.toFixed(2)}</span>
+                  <span className={`text-sm ${style.subtext} line-through`}>₵{promoWas(product).toFixed(2)}</span>
                 </div>
               ) : (
                 <span className="text-2xl font-bold">₵{product.sellingPrice.toFixed(2)}</span>
