@@ -20,6 +20,14 @@ const NET_SURFACE = {
 
 const DEFAULT_SURFACE = { bg: '#FBBF24', ink: '#000', sub: 'rgba(0,0,0,0.6)' };
 
+// DataMart promo (owner 2026-12-06): the server sends wasPrice = the shop's normal
+// price while the promo runs (unless the owner switched it off). Shown crossed out.
+function Was({ product, className = '' }) {
+  const was = Number(product.wasPrice);
+  if (!(was > Number(product.sellingPrice))) return null;
+  return <span className={`line-through font-semibold opacity-60 ${className}`}>{formatGhs(was)}</span>;
+}
+
 /**
  * One bundle. `variant` is the owner's package layout from their design:
  *   cards (the original) · grid (smaller cards, more per row) ·
@@ -43,7 +51,7 @@ export function BundleCard({ product, variant = 'cards' }) {
             {unavailable ? (product.outOfStockMessage || 'Currently unavailable') : `${networkLabel} Bundle · 1–5 min`}
           </div>
         </div>
-        <span className="text-[16px] font-black tabular-nums text-[color:var(--ink)]">{formatGhs(product.sellingPrice)}</span>
+        <span className="text-[16px] font-black tabular-nums text-[color:var(--ink)]"><Was product={product} className="mr-1.5 text-[12px]" />{formatGhs(product.sellingPrice)}</span>
         <ChevronRight className="w-4 h-4 text-[color:var(--ink-faint)]" />
       </div>
     );
@@ -57,13 +65,13 @@ export function BundleCard({ product, variant = 'cards' }) {
         style={{ background: surface.bg, color: surface.ink }}
       >
         {unavailable && (
-          <div className="bg-red-600 text-white text-[9px] font-bold py-0.5 text-center tracking-wide">OUT OF STOCK</div>
+          <div className="bg-red-600 text-white text-[9px] font-bold py-0.5 text-center tracking-wide">RESTOCKING</div>
         )}
         <div className={small ? 'p-3' : 'p-4'}>
           {!small && <NetworkIcon network={product.network} size={28} />}
           <h3 className={`font-black leading-none ${small ? 'text-xl' : 'mt-2 text-2xl sm:text-3xl'}`}>{product.capacity}GB</h3>
           <p className={small ? 'text-[10px] mt-0.5' : 'text-xs mt-1'} style={{ color: surface.sub }}>{networkLabel}</p>
-          <div className={`font-black tabular-nums ${small ? 'mt-2 text-[15px]' : 'mt-3 text-xl'}`}>{formatGhs(product.sellingPrice)}</div>
+          <div className={`font-black tabular-nums ${small ? 'mt-2 text-[15px]' : 'mt-3 text-xl'}`}>{formatGhs(product.sellingPrice)} <Was product={product} className="text-[11px]" /></div>
         </div>
       </div>
     );
@@ -76,7 +84,7 @@ export function BundleCard({ product, variant = 'cards' }) {
     >
       {unavailable && (
         <div className="bg-red-600 text-white text-[10px] font-bold py-0.5 text-center tracking-wide">
-          OUT OF STOCK
+          RESTOCKING
         </div>
       )}
 
@@ -103,7 +111,7 @@ export function BundleCard({ product, variant = 'cards' }) {
         {/* Price + duration */}
         <div className="flex items-end justify-between mt-4">
           <span className="text-2xl font-black tabular-nums">
-            {formatGhs(product.sellingPrice)}
+            {formatGhs(product.sellingPrice)} <Was product={product} className="text-sm" />
           </span>
           <span className="text-xs font-semibold" style={{ color: surface.sub }}>
             1–5 min

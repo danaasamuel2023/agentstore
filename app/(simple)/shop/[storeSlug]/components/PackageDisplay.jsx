@@ -29,6 +29,11 @@ import { networkOf } from '@/lib/storeTheme';
 import NetworkLogo from './NetworkLogo';
 
 const priceOf = (p) => (p.isOnSale && p.salePrice ? p.salePrice : p.sellingPrice);
+// Crossed-out price: the agent's own sale, or DataMart's promo (server sends wasPrice).
+const promoWas = (p) => {
+  if (p.isOnSale && p.salePrice && p.sellingPrice > p.salePrice) return p.sellingPrice;
+  return Number(p.wasPrice) > Number(priceOf(p)) ? Number(p.wasPrice) : null;
+};
 const cedis = (n) => `₵${Number(n || 0).toFixed(2)}`;
 
 const shortName = (name) => (name === 'AirtelTigo' ? 'AT' : name === 'Telecel' ? 'TC' : 'MTN');
@@ -42,8 +47,7 @@ function Blocks({ products, storeSlug }) {
       {products.map((product) => {
         const net = networkOf(product.network);
         const price = priceOf(product);
-        const wasDiscounted =
-          product.isOnSale && product.salePrice && product.sellingPrice > product.salePrice;
+        const was = promoWas(product);
 
         return (
           <Link
@@ -60,7 +64,7 @@ function Blocks({ products, storeSlug }) {
                 {shortName(net.name)}
               </span>
 
-              {product.isOnSale && (
+              {(product.isOnSale || was) && (
                 <span
                   className="rounded-md px-2 py-1 text-[10.5px] font-bold uppercase tracking-wide"
                   style={{ background: net.ink, color: net.hex }}
@@ -82,9 +86,9 @@ function Blocks({ products, storeSlug }) {
             <div className="mt-4 flex items-end justify-between gap-2">
               <span className="flex items-baseline gap-1.5">
                 <span className="num text-[21px] font-bold leading-none">{cedis(price)}</span>
-                {wasDiscounted && (
+                {was && (
                   <span className="num text-[12px] line-through" style={{ opacity: 0.6 }}>
-                    {cedis(product.sellingPrice)}
+                    {cedis(was)}
                   </span>
                 )}
               </span>
