@@ -6,7 +6,6 @@ import { DeliveryEtaBanner, DeliveryEtaInline, EtaVisible } from '../components/
 import VerifyNumberModal from '../components/VerifyNumberModal';
 import { MTNLogo, TelecelLogo, ATLogo } from '../components/NetworkLogo';
 import BuyAgainStrip, { savePending } from '../components/BuyAgain';
-import { usePayFee, withFee, FeeNote } from '../components/payFee';
 import InviteFriendBox, { attachInvite, rewardOffFor, InviteNudge } from '../components/InviteFriend';
 
 /* Automatic MTN number check (auto + warn + allow). One answer per number per
@@ -140,7 +139,7 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, product, phoneNumber, isProc
 // Crossed-out normal price while DataMart's promo runs (server sends wasPrice).
 const promoWas = (p) => (Number(p?.wasPrice) > Number(p?.sellingPrice) ? Number(p.wasPrice) : null);
 
-const ProductCard = ({ product, storeSlug, onBuy, prefill = null, feePercent = 0 }) => {
+const ProductCard = ({ product, storeSlug, onBuy, prefill = null }) => {
   const [expanded, setExpanded] = useState(!!prefill);
   const [phone, setPhone] = useState(prefill?.phone || '');
   const [name, setName] = useState(prefill?.name || '');
@@ -388,9 +387,8 @@ const ProductCard = ({ product, storeSlug, onBuy, prefill = null, feePercent = 0
                 disabled={product.network === 'YELLO' && check === 'refused' && !accepted}
                 className={`w-full py-3 ${style.btn} font-semibold rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed`}
               >
-                Buy {product.capacity}GB for ₵{withFee(price, feePercent).total.toFixed(2)}
+                Buy {product.capacity}GB for ₵{price.toFixed(2)}
               </button>
-              <FeeNote price={price} percent={feePercent} className={`mt-1.5 text-center text-xs ${style.subtext}`} />
 
               {/* Optional pre-check for MTN — new SIMs need activation first */}
               {product.network === 'YELLO' && (
@@ -440,7 +438,6 @@ function ProductsContent() {
   const [momoPayPhone, setMomoPayPhone] = useState('');
   // Admin switch: Buy opens 'Pay with MoMo' first (ON) or goes straight to Paystack (OFF).
   const [directPay, setDirectPay] = useState(false);
-  const feePercent = usePayFee(params.storeSlug);
   // Bring a friend: GH₵ off waiting for the MoMo number typed, and the paid order for the invite box.
   const [rewardOff, setRewardOff] = useState(0);
   const [paidTxId, setPaidTxId] = useState('');
@@ -790,8 +787,7 @@ function ProductsContent() {
                       <p className="text-xs opacity-70">{netName} Data Bundle</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-2xl font-black">₵{withFee(price, feePercent).total.toFixed(2)}</p>
-                      <FeeNote price={price} percent={feePercent} className="text-[10px] opacity-80" />
+                      <p className="text-2xl font-black">₵{price?.toFixed(2)}</p>
                       <p className="text-xs opacity-70">to {paymentMethodModal.phone}</p>
                     </div>
                   </div>
@@ -830,7 +826,7 @@ function ProductsContent() {
                 </button>
                 {rewardOff > 0 && (
                   <p className="text-[12px] font-bold text-green-700 mt-2">
-                    🎁 GH₵{rewardOff.toFixed(2)} off applied: you pay GH₵{withFee(Math.max((paymentMethodModal.product?.isOnSale && paymentMethodModal.product?.salePrice ? paymentMethodModal.product.salePrice : paymentMethodModal.product?.sellingPrice || 0) - rewardOff, 0), feePercent).total.toFixed(2)}
+                    🎁 GH₵{rewardOff.toFixed(2)} off applied: you pay GH₵{Math.max((paymentMethodModal.product?.isOnSale && paymentMethodModal.product?.salePrice ? paymentMethodModal.product.salePrice : paymentMethodModal.product?.sellingPrice || 0) - rewardOff, 0).toFixed(2)}
                   </p>
                 )}
                 {rewardOff === 0 && momoPayPhone.replace(/[\s\-]/g, '').length === 10 && <InviteNudge />}
@@ -1022,7 +1018,6 @@ function ProductsContent() {
             product={product} 
             storeSlug={params.storeSlug}
             onBuy={handleBuy}
-            feePercent={feePercent}
             prefill={product._id === prefillId ? { phone: toParam, name: nameParam } : null}
           />
         ))}

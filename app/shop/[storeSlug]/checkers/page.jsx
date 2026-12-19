@@ -17,7 +17,6 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
-import { usePayFee, withFee, FeeNote } from '../components/payFee';
 import {
   Loader2, Copy, Check, AlertCircle, ShieldCheck,
   ArrowLeft, Clock,
@@ -62,7 +61,6 @@ export default function CheckersPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const slug = params.storeSlug;
-  const feePercent = usePayFee(slug);
 
   const [products, setProducts] = useState(null);   // null = loading
   const [enabled, setEnabled] = useState(true);
@@ -340,11 +338,8 @@ export default function CheckersPage() {
                type="email" autoComplete="email" hint="Your Paystack receipt goes here." />
 
         <div className="flex items-center justify-between rounded-xl border border-hairline p-4">
-          <div>
-            <span className="text-[14px] text-ink-3">Total</span>
-            <FeeNote price={total} percent={feePercent} className="text-[12px] text-ink-4" />
-          </div>
-          <span className="num text-lg font-semibold text-ink">GH₵{withFee(total, feePercent).total.toFixed(2)}</span>
+          <span className="text-[14px] text-ink-3">Total</span>
+          <span className="num text-lg font-semibold text-ink">GH₵{total.toFixed(2)}</span>
         </div>
 
         <button type="submit" disabled={busy || !chosen?.inStock} className="btn-brand w-full">

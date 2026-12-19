@@ -19,8 +19,6 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Loader2, AlertCircle, ArrowLeft, X, Wifi, Phone, MessageSquare, Calendar, Smartphone } from 'lucide-react';
 
-import { usePayFee, withFee, FeeNote } from '../components/payFee';
-
 const API_BASE = 'https://api.datamartgh.shop/api/v1/agent-stores';
 
 const dataLabel = (mb) => (mb >= 1024
@@ -52,7 +50,6 @@ function PackCard({ p, onPick }) {
 }
 
 function BuyModal({ pack, slug, onClose }) {
-  const feePercent = usePayFee(slug);
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -168,9 +165,8 @@ function BuyModal({ pack, slug, onClose }) {
             className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-black py-3 text-sm font-bold text-[#FFCC00] hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Smartphone className="h-4 w-4" />}
-            Pay {cedis(withFee(pack.sellingPrice, feePercent).total)} with MoMo
+            Pay {cedis(pack.sellingPrice)} with MoMo
           </button>
-          <FeeNote price={pack.sellingPrice} percent={feePercent} className="mt-2 text-center text-xs text-gray-600" />
           <p className="mt-3 text-center text-xs text-gray-500">Packs usually arrive instantly.</p>
         </form>
       </div>
