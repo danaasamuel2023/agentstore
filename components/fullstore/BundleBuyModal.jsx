@@ -28,6 +28,7 @@ import { formatGhs, NETWORK_LABEL } from '@/lib/fullstore/format';
 import { NetworkIcon } from '@/components/fullstore/NetworkIcon';
 import { DeliveryEtaInline } from '@/components/fullstore/DeliveryEta';
 import { SpinWin } from '@/components/fullstore/SpinWin';
+import { useRefusedNumber, RefusedNote } from '@/lib/fullstore/refusedNumber';
 
 const PREFS_KEY = 'guestCheckoutPrefs';
 
@@ -52,6 +53,7 @@ export function BundleBuyModal({ storeSlug, product, onClose, hideEta = false })
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(null); // { orderId, recipient, capacity } after wallet pay
   const recipientRef = useRef(null);
+  const refusal = useRefusedNumber(recipientPhone, product?.network);
 
   // Pre-fill optional fields from a prior purchase. We open the modal
   // closed by default (showMore=false) — the data is there silently, the
@@ -353,6 +355,8 @@ export function BundleBuyModal({ storeSlug, product, onClose, hideEta = false })
             </div>
           )}
 
+          <RefusedNote state={refusal} />
+
           {/* Primary CTA:
               - Authed + wallet covers price → Pay from wallet (primary),
                 with secondary "or pay with MoMo / top up" links.
@@ -364,7 +368,7 @@ export function BundleBuyModal({ storeSlug, product, onClose, hideEta = false })
             <>
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || refusal.hold}
                 className="btn btn-yellow w-full justify-center text-[15px] py-3 disabled:opacity-60"
               >
                 {loading ? (
@@ -376,7 +380,7 @@ export function BundleBuyModal({ storeSlug, product, onClose, hideEta = false })
               <button
                 type="button"
                 onClick={payWithMomo}
-                disabled={loading}
+                disabled={loading || refusal.hold}
                 className="w-full justify-center text-[12px] font-semibold text-[color:var(--ink-mute)] hover:text-[color:var(--ink)] py-1.5 disabled:opacity-50"
               >
                 or pay with MoMo instead
@@ -386,7 +390,7 @@ export function BundleBuyModal({ storeSlug, product, onClose, hideEta = false })
             <>
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || refusal.hold}
                 className="btn btn-yellow w-full justify-center text-[15px] py-3 disabled:opacity-60"
               >
                 {loading ? (
@@ -405,7 +409,7 @@ export function BundleBuyModal({ storeSlug, product, onClose, hideEta = false })
           ) : (
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || refusal.hold}
               className="btn btn-yellow w-full justify-center text-[15px] py-3 disabled:opacity-60"
             >
               {loading ? (

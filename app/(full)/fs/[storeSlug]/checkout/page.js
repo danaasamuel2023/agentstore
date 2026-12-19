@@ -27,6 +27,7 @@ import { storePortal } from '@/lib/fullstore/api';
 import { formatGhs, NETWORK_LABEL } from '@/lib/fullstore/format';
 import { storeHref } from '@/lib/fullstore/links';
 import { SpinWin } from '@/components/fullstore/SpinWin';
+import { useRefusedNumber, RefusedNote } from '@/lib/fullstore/refusedNumber';
 
 const NETWORK_PREFIXES = {
   YELLO:      ['024', '054', '055', '059', '053', '023'],
@@ -60,6 +61,7 @@ function CheckoutInner() {
 
   const [phone, setPhone] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const refusal = useRefusedNumber(phone, product?.network);
   const [orderError, setOrderError] = useState('');
   const [insufficient, setInsufficient] = useState(null); // { required, spendable, shortBy }
   const [success, setSuccess] = useState(null);
@@ -245,6 +247,7 @@ function CheckoutInner() {
               required
             />
           </div>
+          <RefusedNote state={refusal} />
           {phoneWrongNetwork && (
             <p className="mt-1.5 text-[12px] text-[color:var(--danger)]">
               This number looks like {NETWORK_LABEL[phoneNetwork]} — pick a {networkLabel} number.
@@ -289,7 +292,7 @@ function CheckoutInner() {
         ) : (
           <button
             type="submit"
-            disabled={!canSubmit}
+            disabled={!canSubmit || refusal.hold}
             className="btn btn-primary w-full justify-center py-3"
           >
             {submitting ? (

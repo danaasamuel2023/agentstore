@@ -24,6 +24,7 @@ import { storePortal } from '@/lib/fullstore/api';
 import { formatGhs, NETWORK_LABEL } from '@/lib/fullstore/format';
 import { storeHref } from '@/lib/fullstore/links';
 import { NetworkIcon } from '@/components/fullstore/NetworkIcon';
+import { useRefusedNumber, RefusedNote } from '@/lib/fullstore/refusedNumber';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://api.datamartgh.shop';
 
@@ -53,6 +54,7 @@ function GuestCheckoutInner() {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const refusal = useRefusedNumber(form.recipientPhone, network);
 
   // ─── Resolve store + product on mount ───
   useEffect(() => {
@@ -286,9 +288,11 @@ function GuestCheckoutInner() {
           </div>
         )}
 
+        <RefusedNote state={refusal} />
+
         <button
           type="submit"
-          disabled={loading || !product}
+          disabled={loading || !product || refusal.hold}
           className="btn btn-yellow w-full justify-center mt-2 disabled:opacity-60"
         >
           {loading ? (
