@@ -19,6 +19,7 @@ import {
   Loader2, AlertCircle, ArrowLeft, ChevronRight, Search, X, Link2, ShieldCheck, RefreshCw, Globe,
 } from 'lucide-react';
 import { BRAND_PATHS } from '../components/brandPaths';
+import { usePayFee, withFee, FeeNote } from '../components/payFee';
 
 const API_BASE = 'https://api.datamartgh.shop/api/v1/agent-stores';
 
@@ -190,6 +191,8 @@ export default function SocialPage() {
   const commentLines = comments.split('\n').map((c) => c.trim()).filter(Boolean);
   const quantity = isComments ? commentLines.length : parseInt(qty, 10) || 0;
   const total = picked ? round2((quantity / 1000) * picked.price) : 0;
+  const feePercent = usePayFee(params.storeSlug);
+  const payTotal = withFee(total, feePercent).total;
 
   const choose = (s) => {
     setPicked(s);
@@ -474,8 +477,11 @@ export default function SocialPage() {
           <Input label="Email" value={email} onChange={setEmail} placeholder="you@example.com" type="email" autoComplete="email" hint="Your payment receipt goes here." />
 
           <div className="flex items-center justify-between rounded-xl border border-hairline p-4">
-            <span className="text-[14px] text-ink-3">Total</span>
-            <span className="num text-lg font-semibold text-ink">{cedis(total)}</span>
+            <div>
+              <span className="text-[14px] text-ink-3">Total</span>
+              <FeeNote price={total} percent={feePercent} className="text-[12px] text-ink-4" />
+            </div>
+            <span className="num text-lg font-semibold text-ink">{cedis(payTotal)}</span>
           </div>
 
           {error && (
@@ -485,7 +491,7 @@ export default function SocialPage() {
           )}
 
           <button type="submit" disabled={busy} className="btn-brand w-full">
-            {busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : `Pay ${cedis(total)}`}
+            {busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : `Pay ${cedis(payTotal)}`}
           </button>
           <p className="text-center text-[12px] text-ink-4">If the order can’t be delivered, your money is refunded automatically.</p>
         </form>
